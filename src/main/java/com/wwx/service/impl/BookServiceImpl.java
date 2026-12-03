@@ -14,7 +14,13 @@ public class BookServiceImpl implements BookService {
     @Autowired
     private BookMapper bookMapper;
 
+    @Override
     public List<Book> findAll(){
         return bookMapper.findAll();
+    }
+
+    @Override
+    public void update(Integer userId, Integer bookId) {
+        bookMapper.update(userId, bookId);
     }
 }

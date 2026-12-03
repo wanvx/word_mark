@@ -7,6 +7,13 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler
+    public Result handleException(Exception e){
+        log.error("出现错误");
+        return Result.error(e.getMessage());
+    }
+
     @ExceptionHandler
     public Result handleLoginException(LoginException e){
         log.error("登陆时出现错误");

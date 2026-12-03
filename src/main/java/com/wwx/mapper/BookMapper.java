@@ -8,4 +8,6 @@ import java.util.List;
 @Mapper
 public interface BookMapper {
     public List<Book> findAll();
+
+    public void update(Integer userId, Integer bookId);
 }

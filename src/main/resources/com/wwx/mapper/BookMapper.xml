@@ -13,4 +13,8 @@
     <select id="findAll" resultMap="bookResultMap">
         select * from book
     </select>
+
+    <update id="update">
+        update user set target = #{bookId} where user_id = #{userId}
+    </update>
 </mapper>
