@@ -6,7 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
-public class UserService implements com.wwx.service.UserService {
+public class UserServiceImpl implements com.wwx.service.UserService {
 
     @Autowired
     private UserMapper userMapper;

@@ -25,7 +25,7 @@ public class UserController {
         if(user != null){
             HashMap<String, Object> map = new HashMap<>();
             map.put("username", user.getUsername());
-            map.put("password", user.getUsername());
+            map.put("password", user.getPassword());
             String token = jwtUtils.buildToken(map);
             return Result.success(token);
         }
