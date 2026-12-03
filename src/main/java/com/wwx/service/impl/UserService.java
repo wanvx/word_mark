@@ -1,0 +1,18 @@
+package com.wwx.service.impl;
+
+import com.wwx.entity.User;
+import com.wwx.mapper.UserMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service
+public class UserService implements com.wwx.service.UserService {
+
+    @Autowired
+    private UserMapper userMapper;
+
+    @Override
+    public User findUser(String username, String password) {
+        return userMapper.findUser(username, password);
+    }
+}
