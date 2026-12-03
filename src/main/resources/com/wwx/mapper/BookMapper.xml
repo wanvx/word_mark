@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wwx.mapper.BookMapper">
+
+    <!--    手动映射这一条-->
+    <resultMap id="bookResultMap" type="com.wwx.entity.Book">
+        <result column="book_info" property="info"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="bookResultMap">
+        select * from book
+    </select>
+</mapper>

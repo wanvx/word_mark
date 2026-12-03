@@ -38,7 +38,7 @@ public class UserController {
         return Result.error("账号或者密码错误");
     }
 
-    @GetMapping("/index")
+    @GetMapping("/user")
     public Result findUserById(Integer userId){
         User user = userService.findUser(null, null, userId);
         return Result.success(user);

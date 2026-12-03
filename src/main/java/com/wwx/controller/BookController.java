@@ -1,0 +1,27 @@
+package com.wwx.controller;
+import com.wwx.common.Result;
+import com.wwx.entity.Book;
+import com.wwx.service.BookService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+
+@RestController
+@RequestMapping("/book")
+public class BookController {
+    @Autowired
+    private BookService bookService;
+
+    @GetMapping
+    public Result findAll(){
+        List<Book> all = bookService.findAll();
+        return Result.success(all);
+    }
+
+
+}
