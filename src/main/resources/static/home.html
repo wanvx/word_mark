@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>单词组记 · 首页</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="side-brand">
+        <span class="brand-mark sm">W</span>
+        <span class="side-brand-text">单词组记</span>
+      </div>
+
+      <nav class="side-nav" id="sideNav">
+        <button class="nav-item is-active" data-view="profile" data-title="我的" data-sub="查看账号信息与当前学习书籍">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="3.6"></circle>
+            <path d="M4.8 20c1.2-3.6 3.9-5.4 7.2-5.4s6 1.8 7.2 5.4"></path>
+          </svg>
+          <span>我的</span>
+        </button>
+
+        <button class="nav-item" data-view="books" data-title="书籍与单词目录" data-sub="浏览单词书与其中的单词列表">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 6.5C10.5 5 8.5 4.3 6 4.3v13c2.5 0 4.5.7 6 2.2 1.5-1.5 3.5-2.2 6-2.2v-13c-2.5 0-4.5.7-6 2.2z"></path>
+            <path d="M12 6.5v13"></path>
+          </svg>
+          <span>书籍与单词目录</span>
+        </button>
+
+        <button class="nav-item" data-view="study" data-title="背单词" data-sub="按记忆状态循环复习今天要背的单词">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3 3 7.6l9 4.6 9-4.6L12 3z"></path>
+            <path d="m3 12.4 9 4.6 9-4.6"></path>
+            <path d="m3 16.8 9 4.6 9-4.6"></path>
+          </svg>
+          <span>背单词</span>
+        </button>
+
+        <button class="nav-item" data-view="exam" data-title="考试" data-sub="随机抽题自测，并查看历史成绩">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4.5" y="4.6" width="15" height="16" rx="2.6"></rect>
+            <path d="M8.6 3.2h6.8v2.7H8.6z"></path>
+            <path d="m9 13.2 2.1 2.1 4-4.1"></path>
+          </svg>
+          <span>考试</span>
+        </button>
+      </nav>
+
+      <div class="side-foot">
+        <button class="nav-item" id="logoutBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 17.4V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v1.6"></path>
+            <path d="M11 12h9"></path>
+            <path d="m17.2 8.6 3.4 3.4-3.4 3.4"></path>
+          </svg>
+          <span>退出登录</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title" id="pageTitle">我的</h1>
+          <p class="page-sub" id="pageSub">查看账号信息与当前学习书籍</p>
+        </div>
+        <div class="topbar-user" id="topbarUser" hidden>
+          <span class="topbar-avatar" id="topAvatar">W</span>
+          <span class="topbar-name" id="topName">—</span>
+        </div>
+      </header>
+
+      <!-- 我的 -->
+      <section class="view" id="view-profile">
+        <div class="grid">
+          <article class="card">
+            <div class="profile-head">
+              <div class="avatar-lg" id="profileAvatar">W</div>
+              <div>
+                <h2 class="profile-name" id="profileName">加载中…</h2>
+                <p class="profile-account" id="profileAccount">正在读取账号信息</p>
+              </div>
+            </div>
+
+            <dl class="meta-list">
+              <div class="meta-row">
+                <dt>用户 ID</dt>
+                <dd id="metaId">—</dd>
+              </div>
+              <div class="meta-row">
+                <dt>账号</dt>
+                <dd id="metaUsername">—</dd>
+              </div>
+              <div class="meta-row">
+                <dt>姓名</dt>
+                <dd id="metaName">—</dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="card">
+            <h3 class="card-title">当前书籍</h3>
+            <p class="card-desc">选择一本单词书作为当前学习目标，切换后立即同步到服务器。</p>
+
+            <div class="dropdown" id="bookDropdown">
+              <button class="dropdown-trigger" id="bookTrigger" type="button"
+                      aria-haspopup="listbox" aria-expanded="false" aria-controls="bookMenu" disabled>
+                <span class="dropdown-value is-placeholder" id="bookValue">加载中…</span>
+                <svg class="dropdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </button>
+
+              <div class="dropdown-menu" id="bookMenu" role="listbox" aria-label="单词书列表"></div>
+            </div>
+
+            <p class="hint" id="bookHint">—</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 书籍与单词目录 -->
+      <section class="view" id="view-books" hidden>
+        <div class="empty">
+          <span class="empty-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 6.5C10.5 5 8.5 4.3 6 4.3v13c2.5 0 4.5.7 6 2.2 1.5-1.5 3.5-2.2 6-2.2v-13c-2.5 0-4.5.7-6 2.2z"></path>
+              <path d="M12 6.5v13"></path>
+            </svg>
+          </span>
+          <p class="empty-title">书籍与单词目录</p>
+          <p class="empty-desc">该模块正在开发中，接口就绪后在此展示单词书与单词列表</p>
+        </div>
+      </section>
+
+      <!-- 背单词 -->
+      <section class="view" id="view-study" hidden>
+        <div class="empty">
+          <span class="empty-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3 3 7.6l9 4.6 9-4.6L12 3z"></path>
+              <path d="m3 12.4 9 4.6 9-4.6"></path>
+            </svg>
+          </span>
+          <p class="empty-title">背单词</p>
+          <p class="empty-desc">该模块正在开发中，将支持「记得 / 模糊 / 不记得」三档复习</p>
+        </div>
+      </section>
+
+      <!-- 考试 -->
+      <section class="view" id="view-exam" hidden>
+        <div class="empty">
+          <span class="empty-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4.5" y="4.6" width="15" height="16" rx="2.6"></rect>
+              <path d="m9 13.2 2.1 2.1 4-4.1"></path>
+            </svg>
+          </span>
+          <p class="empty-title">考试</p>
+          <p class="empty-desc">该模块正在开发中，将支持四选一自测与历史成绩查看</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>
