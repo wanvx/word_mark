@@ -15,20 +15,32 @@ import java.util.HashMap;
 @Slf4j
 @RestController
 public class UserController {
-    private JwtUtils jwtUtils = new JwtUtils();
+    @Autowired
+    private JwtUtils jwtUtils;
     @Autowired
     private UserService userService;
 
     @GetMapping("/login")
     public Result login(String username, String password){
-        User user = userService.findUser(username, password);
+
+        if(username==null||password==null||username.isEmpty()||password.isEmpty())
+            return Result.error("账号或者密码为空");
+
+        User user = userService.findUser(username, password, null);
+
         if(user != null){
             HashMap<String, Object> map = new HashMap<>();
             map.put("username", user.getUsername());
-            map.put("password", user.getPassword());
+            map.put("userId", user.getUserId());
             String token = jwtUtils.buildToken(map);
             return Result.success(token);
         }
         return Result.error("账号或者密码错误");
+    }
+
+    @GetMapping("/index")
+    public Result findUserById(Integer userId){
+        User user = userService.findUser(null, null, userId);
+        return Result.success(user);
     }
 }

@@ -12,7 +12,8 @@ public class UserServiceImpl implements com.wwx.service.UserService {
     private UserMapper userMapper;
 
     @Override
-    public User findUser(String username, String password) {
-        return userMapper.findUser(username, password);
+    public User findUser(String username, String password, Integer userId) {
+        return userMapper.findUser(username, password, userId);
     }
+
 }

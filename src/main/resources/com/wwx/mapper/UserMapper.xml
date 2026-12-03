@@ -6,7 +6,12 @@
 <mapper namespace="com.wwx.mapper.UserMapper">
 
     <select id="findUser" resultType="com.wwx.entity.User">
-        select * from user where username = #{username} and password = #{password}
+        select * from user
+                 <where>
+                     <if test="username != null">username = #{username} </if>
+                     <if test="password != null">and password = #{password}</if>
+                     <if test="userId != null"> and user_id = #{userId}</if>
+                 </where>
     </select>
 
 </mapper>

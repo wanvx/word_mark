@@ -1,5 +1,6 @@
 package com.wwx.common;
 
+import com.wwx.exception.LoginException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -26,13 +27,13 @@ public class Interceptor implements HandlerInterceptor {
         String token = request.getHeader("token");
         if(token == null || token.isEmpty()){
             log.info("令牌为空");
-            return false;
+            throw new LoginException("令牌为空");
         }
         try {
             jwtUtils.parseToken(token);
         } catch (Exception e) {
             log.info("令牌不合法");
-            return false;
+            throw new LoginException("令牌不合法");
         }
         //无问题放行
         return true;
