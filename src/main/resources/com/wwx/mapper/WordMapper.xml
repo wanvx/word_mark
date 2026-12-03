@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wwx.mapper.WordMapper">
+    <select id="find" resultType="com.wwx.entity.Word">
+        select * from word
+        <where>
+            <if test="keyword != null and keyword !='' ">
+                (
+                      word like concat("%", #{keyword},"%")
+                      or chinese like concat("%", #{keyword},"%")
+                )
+            </if>
+            <if test="!bookIds.isEmpty()">
+                and book_id in
+                <foreach collection="bookIds" item="bookId" separator="," open="(" close=")">
+                    #{bookId}
+                </foreach>
+            </if>
+<!--            <if test="wordstatus != null and wordstatus != 0">-->
+<!--                <choose>-->
+<!--                    <when test="wordstatus == 1"></when>-->
+<!--                </choose>-->
+<!--            </if>-->
+        </where>
+        <if test="sortBy != null and sortBy != 0 ">
+            order by
+            <choose>
+                <when test="sortBy == 1">word_id</when>
+                <otherwise>word</otherwise>
+            </choose>
+            <choose>
+                <when test="sortOrder == 1">desc</when>
+            </choose>
+        </if>
+    </select>
+</mapper>

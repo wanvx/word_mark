@@ -1,0 +1,21 @@
+package com.wwx.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class WordQueryDto {
+    private String keyword;
+    private Integer sortBy; //0默认顺序 1按Id 2按单词字母
+    private Integer sortOrder;//0默认正序 1倒序
+    private List<Integer> bookIds;
+    private Integer userId;
+    private Integer wordstatus;//0默认全部 1不记得 2记得
+    private Integer startNum;
+    private Integer pageSize;
+}
