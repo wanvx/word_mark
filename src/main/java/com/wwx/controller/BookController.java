@@ -21,7 +21,9 @@ public class BookController {
     }
 
     @PutMapping
-    public Result updateUserTarget(Integer userId, Integer bookId){
+    public Result updateUserTarget(@RequestAttribute("userId") Integer userId,
+                                   Integer bookId){
+
         bookService.update(userId, bookId);
         return Result.success();
     }

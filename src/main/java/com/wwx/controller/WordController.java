@@ -19,13 +19,17 @@ public class WordController {
     private WordService wordService;
 
     @PostMapping
-    public Result find(@RequestBody WordQueryDto wqd){
+    public Result find(@RequestBody WordQueryDto wqd,
+                       @RequestAttribute("userId") Integer userId){
+        wqd.setUserId(userId);
         ResultTotalAndWord resultTotalAndWord = wordService.find(wqd);
         return Result.success(resultTotalAndWord);
     }
 
     @PutMapping
-    public Result updateStatus(@RequestBody WordStatusUpdate wsu){
+    public Result updateStatus(@RequestBody WordStatusUpdate wsu,
+                               @RequestAttribute("userId") Integer userId){
+        wsu.setUserId(userId);
         wordService.updateStatus(wsu);
         return Result.success();
     }

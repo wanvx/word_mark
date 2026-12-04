@@ -1,6 +1,7 @@
 package com.wwx.common;
 
 import com.wwx.exception.LoginException;
+import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -30,17 +31,23 @@ public class Interceptor implements HandlerInterceptor {
             throw new LoginException("令牌为空");
         }
         //方便后续测试
-        if(token.equals("pass")){
-            log.info("使用了测试令牌");
-            return true;
-        }
-
+//        if(token.equals("pass")){
+//            log.info("使用了测试令牌");
+//            return true;
+//        }
+        Claims claims;
         try {
-            jwtUtils.parseToken(token);
+            claims = jwtUtils.parseToken(token);
         } catch (Exception e) {
             log.info("令牌不合法");
             throw new LoginException("令牌不合法");
         }
+
+        Integer userId = claims.get("userId", Integer.class);
+        if(userId == null){
+            throw new LoginException("令牌缺少用户信息");
+        }
+        request.setAttribute("userId",userId);
         //无问题放行
         return true;
     }

@@ -7,6 +7,7 @@ import com.wwx.service.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -39,7 +40,7 @@ public class UserController {
     }
 
     @GetMapping("/user")
-    public Result findUserById(Integer userId){
+    public Result findUserById(@RequestAttribute("userId") Integer userId){
         User user = userService.findUser(null, null, userId);
         return Result.success(user);
     }

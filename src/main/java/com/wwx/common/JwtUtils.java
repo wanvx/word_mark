@@ -11,7 +11,7 @@ import java.util.Map;
 public class JwtUtils {
 
     private final String key = "test-secret-key-for-jwt-testing-32";
-    private final long expireMillis = 3600 * 1000 * 12 ;
+    private final long expireMillis = 3600 * 1000 * 12 * 30;
 
     public String buildToken(Map<String, Object> claims) {
 
