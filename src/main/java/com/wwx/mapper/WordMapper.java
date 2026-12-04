@@ -12,6 +12,4 @@ import java.util.List;
 public interface WordMapper {
     public List<ResultWord> find(WordQueryDto wqd);
     public Integer findTotal(WordQueryDto wqd);
-
-    void updateStatus(WordStatusUpdate wsu);
 }

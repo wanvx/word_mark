@@ -3,6 +3,7 @@ package com.wwx.service.impl;
 import com.wwx.dto.WordQueryDto;
 import com.wwx.dto.WordStatusUpdate;
 import com.wwx.entity.Word;
+import com.wwx.mapper.UserWordMapper;
 import com.wwx.mapper.WordMapper;
 import com.wwx.service.WordService;
 import com.wwx.vo.ResultTotalAndWord;
@@ -16,6 +17,8 @@ import java.util.List;
 public class WordServiceImpl implements WordService {
     @Autowired
     private WordMapper wordMapper;
+    @Autowired
+    private UserWordMapper userWordMapper;
 
     @Override
     public ResultTotalAndWord find(WordQueryDto wqd) {
@@ -30,6 +33,9 @@ public class WordServiceImpl implements WordService {
 
     @Override
     public void updateStatus(WordStatusUpdate wsu) {
-        wordMapper.updateStatus(wsu);
+        Integer cnt = userWordMapper.updateStatus(wsu);
+        if(cnt == null || cnt == 0){
+            userWordMapper.insert(wsu);
+        }
     }
 }

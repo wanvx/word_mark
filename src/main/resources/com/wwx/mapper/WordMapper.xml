@@ -4,6 +4,8 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="com.wwx.mapper.WordMapper">
+
+<!--    手动封装到返回值-->
     <resultMap id="wordResultMap" type="com.wwx.vo.ResultWord">
         <result column="wordId" property="wordId"></result>
         <result column="word" property="word"></result>
@@ -35,10 +37,6 @@
             </choose>
         </where>
     </sql>
-
-    <update id="updateStatus">
-
-    </update>
 
     <select id="find" resultMap="wordResultMap">
         select w.word_id wordId,

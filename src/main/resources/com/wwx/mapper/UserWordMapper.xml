@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wwx.mapper.UserWordMapper">
+
+    <insert id="insert">
+        insert into user_word (user_id, word_id, status) value (#{userId}, #{wordId}, #{status});
+    </insert>
+
+    <update id="updateStatus">
+        update user_word set status = #{status} where user_id = #{userId} and word_id = #{wordId}
+    </update>
+
+
+</mapper>
