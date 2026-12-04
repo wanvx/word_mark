@@ -4,23 +4,22 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="com.wwx.mapper.WordMapper">
-    <resultMap id="wordResultMap" type="com.wwx.vo.ReturnWord">
+    <resultMap id="wordResultMap" type="com.wwx.vo.ResultWord">
         <result column="wordId" property="wordId"></result>
         <result column="word" property="word"></result>
         <result column="chinese" property="chinese"></result>
         <result column="bookId" property="bookId"></result>
         <result column="status" property="status"></result>
+        <result column="forgetCnt" property="forgetCnt"></result>
     </resultMap>
 
-    <select id="find" resultMap="wordResultMap">
-        select w.word_id wordId, word, chinese, w.book_id bookId, coalesce(uw.status, 0) as status from word w
-        left join user_word uw on w.word_id = uw.word_id and uw.user_id = #{userId}
+    <sql id="whereWord">
         <where>
             <if test="keyword != null and keyword !='' ">
                 and
                 (
-                      word like concat("%", #{keyword},"%")
-                      or chinese like concat("%", #{keyword},"%")
+                word like concat("%", #{keyword},"%")
+                or chinese like concat("%", #{keyword},"%")
                 )
             </if>
             <if test="bookIds != null and !bookIds.isEmpty()">
@@ -29,8 +28,23 @@
                     #{bookId}
                 </foreach>
             </if>
+            <choose>
+                <when test="status == 0"> and ( uw.status is null or uw.status = 0 ) </when>
+                <when test="status == 1"> and uw.status = 1</when>
+                <when test="status == 2"> and uw.status = 2</when>
+            </choose>
         </where>
+    </sql>
 
+    <select id="find" resultMap="wordResultMap">
+        select w.word_id wordId,
+               word, chinese,
+               w.book_id bookId,
+               coalesce(uw.status, 0) as status,
+               coalesce(uw.forget_cnt, 0) as forgetCnt
+        from word w
+        left join user_word uw on w.word_id = uw.word_id and uw.user_id = #{userId}
+        <include refid="whereWord"></include>
         order by
         <choose>
             <when test="sortBy == 1">w.word_id</when>
@@ -39,6 +53,14 @@
         <choose>
             <when test="sortOrder == 1">desc</when>
         </choose>
-
+        limit #{startPage}, #{pageSize}
     </select>
+
+    <select id="findTotal" resultType="integer">
+        select count(*)
+        from word w
+        left join user_word uw on w.word_id = uw.word_id and uw.user_id = #{userId}
+        <include refid="whereWord"></include>
+    </select>
+
 </mapper>

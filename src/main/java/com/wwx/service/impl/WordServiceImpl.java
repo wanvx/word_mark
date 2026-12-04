@@ -4,6 +4,8 @@ import com.wwx.dto.WordQueryDto;
 import com.wwx.entity.Word;
 import com.wwx.mapper.WordMapper;
 import com.wwx.service.WordService;
+import com.wwx.vo.ResultTotalAndWord;
+import com.wwx.vo.ResultWord;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -15,7 +17,13 @@ public class WordServiceImpl implements WordService {
     private WordMapper wordMapper;
 
     @Override
-    public List<Word> find(WordQueryDto wqd) {
-        return wordMapper.find(wqd);
+    public ResultTotalAndWord find(WordQueryDto wqd) {
+        if(wqd.getPageSize() == null || wqd.getPageSize() == 0) wqd.setPageSize(10);
+        if(wqd.getStartNum() == null || wqd.getStartNum() == 1) wqd.setStartNum(10);
+        wqd.setStartPage( ( wqd.getStartNum() - 1 ) * wqd.getPageSize() );
+
+        List<ResultWord> list = wordMapper.find(wqd);
+        Integer total = wordMapper.findTotal(wqd);
+        return new ResultTotalAndWord(total, list);
     }
 }

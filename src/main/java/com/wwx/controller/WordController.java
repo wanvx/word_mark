@@ -4,6 +4,7 @@ import com.wwx.common.Result;
 import com.wwx.dto.WordQueryDto;
 import com.wwx.entity.Word;
 import com.wwx.service.WordService;
+import com.wwx.vo.ResultTotalAndWord;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,8 +18,8 @@ public class WordController {
 
     @PostMapping
     public Result find(@RequestBody WordQueryDto wqd){
-        List<Word> list = wordService.find(wqd);
-        return Result.success(list);
+        ResultTotalAndWord resultTotalAndWord = wordService.find(wqd);
+        return Result.success(resultTotalAndWord);
     }
 
 }

@@ -7,11 +7,11 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class ReturnWord {
+public class ResultWord {
     private Integer wordId;
     private String word;
     private String chinese;
     private Integer bookId;
-    private Integer status; //0不记得 1记得
-
+    private Integer status; //0不记得 1模糊 2记得
+    private Integer forgetCnt;
 }
