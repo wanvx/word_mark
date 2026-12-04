@@ -1,6 +1,7 @@
 package com.wwx.service.impl;
 
 import com.wwx.dto.WordQueryDto;
+import com.wwx.dto.WordStatusUpdate;
 import com.wwx.entity.Word;
 import com.wwx.mapper.WordMapper;
 import com.wwx.service.WordService;
@@ -19,11 +20,16 @@ public class WordServiceImpl implements WordService {
     @Override
     public ResultTotalAndWord find(WordQueryDto wqd) {
         if(wqd.getPageSize() == null || wqd.getPageSize() == 0) wqd.setPageSize(10);
-        if(wqd.getStartNum() == null || wqd.getStartNum() == 1) wqd.setStartNum(10);
+        if(wqd.getStartNum() == null || wqd.getStartNum() == 0) wqd.setStartNum(1);
         wqd.setStartPage( ( wqd.getStartNum() - 1 ) * wqd.getPageSize() );
 
         List<ResultWord> list = wordMapper.find(wqd);
         Integer total = wordMapper.findTotal(wqd);
         return new ResultTotalAndWord(total, list);
+    }
+
+    @Override
+    public void updateStatus(WordStatusUpdate wsu) {
+        wordMapper.updateStatus(wsu);
     }
 }

@@ -24,8 +24,8 @@
             </if>
             <if test="bookIds != null and !bookIds.isEmpty()">
                 and book_id in
-                <foreach collection="bookIds" item="bookId" separator="," open="(" close=")">
-                    #{bookId}
+                <foreach collection="bookIds" item="Id" separator="," open="(" close=")">
+                    #{Id}
                 </foreach>
             </if>
             <choose>
@@ -35,6 +35,10 @@
             </choose>
         </where>
     </sql>
+
+    <update id="updateStatus">
+
+    </update>
 
     <select id="find" resultMap="wordResultMap">
         select w.word_id wordId,
