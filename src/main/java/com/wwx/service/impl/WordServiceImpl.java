@@ -8,11 +8,13 @@ import com.wwx.mapper.WordMapper;
 import com.wwx.service.WordService;
 import com.wwx.vo.ResultTotalAndWord;
 import com.wwx.vo.ResultWord;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Slf4j
 @Service
 public class WordServiceImpl implements WordService {
     @Autowired
@@ -35,7 +37,12 @@ public class WordServiceImpl implements WordService {
     public void updateStatus(WordStatusUpdate wsu) {
         Integer cnt = userWordMapper.updateStatus(wsu);
         if(cnt == null || cnt == 0){
-            userWordMapper.insert(wsu);
+            log.info("该条数据不存在");
+            if(wsu.getStatus() != 2) {
+                userWordMapper.insert(wsu);
+            }else{
+                log.info("不用插入新数据");
+            }
         }
     }
 }

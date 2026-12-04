@@ -12,6 +12,6 @@ public class ResultWord {
     private String word;
     private String chinese;
     private Integer bookId;
-    private Integer status; //0不记得 1模糊 2记得
+    private Integer status; //2不记得 1模糊 0记得
     private Integer forgetCnt;
 }
