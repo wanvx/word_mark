@@ -6,6 +6,7 @@ import com.wwx.dto.WordStatusUpdate;
 import com.wwx.entity.Word;
 import com.wwx.service.WordService;
 import com.wwx.vo.ResultTotalAndWord;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Update;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -31,6 +32,13 @@ public class WordController {
                                @RequestAttribute("userId") Integer userId){
         wsu.setUserId(userId);
         wordService.updateStatus(wsu);
+        return Result.success();
+    }
+
+    @DeleteMapping
+    public Result delete (Integer wordId,
+                          @RequestAttribute("userId") Integer userId){
+        wordService.delete(wordId, userId);
         return Result.success();
     }
 }

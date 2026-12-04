@@ -6,12 +6,17 @@
 <mapper namespace="com.wwx.mapper.UserWordMapper">
 
     <insert id="insert">
-        insert into user_word (user_id, word_id, status) value (#{userId}, #{wordId}, #{status});
+        insert into user_word (user_id, word_id, status, remain_times)
+            value (#{userId}, #{wordId}, #{status}, #{remainTimes});
     </insert>
 
     <update id="updateStatus">
-        update user_word set status = #{status} where user_id = #{userId} and word_id = #{wordId}
+        update user_word set status = #{status}, remain_times = #{remainTimes} where user_id = #{userId} and word_id = #{wordId}
     </update>
+
+    <delete id="delete">
+        delete from user_word where word_id = #{wordId} and user_id = #{userId}
+    </delete>
 
 
 </mapper>

@@ -31,9 +31,10 @@
                 </foreach>
             </if>
             <choose>
+                <when test="status == -1">and uw.status is null</when>
                 <when test="status == 0"> and uw.status = 0</when>
                 <when test="status == 1"> and uw.status = 1</when>
-                <when test="status == 2"> and ( uw.status is null or uw.status = 2 ) </when>
+                <when test="status == 2"> and uw.status = 2</when>
             </choose>
         </where>
     </sql>
@@ -42,7 +43,7 @@
         select w.word_id wordId,
                word, chinese,
                w.book_id bookId,
-               coalesce(uw.status, 2) as status,
+               uw.status as status,
                coalesce(uw.forget_cnt, 0) as forgetCnt
         from word w
         left join user_word uw on w.word_id = uw.word_id and uw.user_id = #{userId}

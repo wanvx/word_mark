@@ -11,4 +11,6 @@ public interface WordService {
     public ResultTotalAndWord find(WordQueryDto wqd);
 
     void updateStatus(WordStatusUpdate wsu);
+
+    void delete(Integer wordId, Integer userId);
 }

@@ -38,11 +38,16 @@ public class WordServiceImpl implements WordService {
         Integer cnt = userWordMapper.updateStatus(wsu);
         if(cnt == null || cnt == 0){
             log.info("该条数据不存在");
-            if(wsu.getStatus() != 2) {
-                userWordMapper.insert(wsu);
-            }else{
-                log.info("不用插入新数据");
-            }
+            userWordMapper.insert(wsu);
+        }else{
+            log.info("不用插入新数据,原数据以符合要求");
         }
     }
+
+    @Override
+    public void delete(Integer wordId, Integer userId) {
+        Integer delete = userWordMapper.delete(wordId, userId);
+        log.info("成功删除"+delete+"条数据");
+    }
+
 }

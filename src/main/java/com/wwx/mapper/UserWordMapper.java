@@ -8,4 +8,6 @@ public interface UserWordMapper {
     public Integer updateStatus(WordStatusUpdate wsu);
 
     public void insert(WordStatusUpdate wsu);
+
+    public Integer delete(Integer wordId, Integer userId);
 }

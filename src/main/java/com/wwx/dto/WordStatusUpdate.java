@@ -10,5 +10,6 @@ import lombok.NoArgsConstructor;
 public class WordStatusUpdate {
     private Integer userId;
     private Integer wordId;
-    private Integer status;
+    private Integer status;//2不记得 1模糊 0记得 null未学
+    private Integer remainTimes;
 }
