@@ -18,5 +18,4 @@
         delete from user_word where word_id = #{wordId} and user_id = #{userId}
     </delete>
 
-
 </mapper>

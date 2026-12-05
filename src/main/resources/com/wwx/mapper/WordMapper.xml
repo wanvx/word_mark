@@ -13,6 +13,7 @@
         <result column="bookId" property="bookId"></result>
         <result column="status" property="status"></result>
         <result column="forgetCnt" property="forgetCnt"></result>
+        <result column="remainTimes" property="remainTimes"></result>
     </resultMap>
 
     <sql id="whereWord">
@@ -41,10 +42,12 @@
 
     <select id="find" resultMap="wordResultMap">
         select w.word_id wordId,
-               word, chinese,
+               word,
+               chinese,
                w.book_id bookId,
                uw.status as status,
-               coalesce(uw.forget_cnt, 0) as forgetCnt
+               coalesce(uw.forget_cnt, 0) as forgetCnt,
+               coalesce(uw.remain_times, 2) as remain_times
         from word w
         left join user_word uw on w.word_id = uw.word_id and uw.user_id = #{userId}
         <include refid="whereWord"></include>
@@ -64,6 +67,19 @@
         from word w
         left join user_word uw on w.word_id = uw.word_id and uw.user_id = #{userId}
         <include refid="whereWord"></include>
+    </select>
+
+    <select id="findWordToStudy" resultMap="wordResultMap">
+        select w.word_id wordId,
+               word,
+               chinese,
+               w.book_id bookId,
+               uw.status as status,
+               coalesce(uw.forget_cnt, 0) as forgetCnt,
+                coalesce(uw.remain_times, 2) as remain_times
+        from word w
+        left join user_word uw on w.word_id = uw.word_id and uw.user_id = #{userId} and book_id = #{bookId}
+        where uw.status is null or uw.status != 0
     </select>
 
 </mapper>

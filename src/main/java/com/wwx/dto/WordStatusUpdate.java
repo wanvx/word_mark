@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+//用于封装“修改单词状态”的相关参数
 public class WordStatusUpdate {
     private Integer userId;
     private Integer wordId;

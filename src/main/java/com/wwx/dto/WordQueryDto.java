@@ -9,6 +9,7 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+//用于封装控制层对于“查看单词”的查询条件
 public class WordQueryDto {
     private String keyword;
     private Integer sortBy; //0默认顺序 1按Id 2按单词字母
