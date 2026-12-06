@@ -4,6 +4,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -12,5 +14,5 @@ import lombok.NoArgsConstructor;
 public class FindWordToStudy {
     private Integer size;
     private Integer userId;
-    private Integer bookId;
+    private List<Integer> bookIds; //书列表
 }

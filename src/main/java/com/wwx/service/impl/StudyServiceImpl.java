@@ -18,7 +18,7 @@ import static java.lang.Math.min;
 
 @Slf4j
 @Service
-public class StudyService implements com.wwx.service.StudyService {
+public class StudyServiceImpl implements com.wwx.service.StudyService {
     @Autowired
     private WordMapper wordMapper;
     @Autowired

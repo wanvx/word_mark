@@ -18,8 +18,9 @@ public class StudyController {
     @PostMapping()
     public Result needWordToStudy(@RequestBody FindWordToStudy fwts,
                                   @RequestAttribute("userId") Integer userId){
-        if(fwts.getSize() < 0) throw new RuntimeException("数据不合法");
-
+        if(fwts.getSize() < 0) return Result.error("数量不能为负值");
+        if(fwts.getSize() > 100) return Result.error("数量不能超过最大上限100");
+        if(fwts.getBookIds() == null || fwts.getBookIds().isEmpty()) throw new RuntimeException("请至少选择一本书");
         fwts.setUserId(userId);
         return Result.success(studyService.findWordTostudy(fwts));
     }

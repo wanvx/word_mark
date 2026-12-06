@@ -79,7 +79,29 @@
                 coalesce(uw.remain_times, 2) as remain_times
         from word w
         left join user_word uw on w.word_id = uw.word_id and uw.user_id = #{userId}
-        where (uw.status is null or uw.status != 0) and book_id = #{bookId}
+        <where>
+            (uw.status is null or uw.status != 0)
+            <if test="bookIds != null and !bookIds.isEmpty()">
+                and w.book_id in
+                <foreach collection="bookIds" item="bookId" separator="," open="(" close=")">#{bookId}</foreach>
+            </if>
+        </where>
+
+    </select>
+
+    <select id="findWordToCreateTest" resultType="com.wwx.entity.Word">
+        select w.word_id, w.word, w.chinese, w.book_id from word w
+        left join user_word uw on w.word_id = uw.word_id
+        <where>
+            <if test="bookIds != null">
+                w.book_id in <foreach collection="bookIds" item="bookId" separator="," open="(" close=")">#{bookId}</foreach>
+            </if>
+            and uw.status = #{status}
+            and uw.userId = #{userId}
+        </where>
+    </select>
+    <select id="findAll" resultType="com.wwx.entity.Word">
+        select * from word
     </select>
 
 </mapper>

@@ -14,7 +14,7 @@ public class WordController {
     private WordService wordService;
 
     //接收“查询单词”的条件并返回单词
-    @PostMapping("/query")
+    @PostMapping("/queryWord")
     public Result find(@RequestBody WordQueryDto wqd,
                        @RequestAttribute("userId") Integer userId){
         wqd.setUserId(userId);
@@ -37,5 +37,12 @@ public class WordController {
                           @RequestAttribute("userId") Integer userId){
         wordService.delete(wordId, userId);
         return Result.success();
+    }
+
+    //只返回符合条件单词的数量
+    @PostMapping("/queryCount")
+    public Result onlyReturnCount(@RequestBody WordQueryDto wqd, @RequestAttribute("userId") Integer userId){
+        wqd.setUserId(userId);
+        return Result.success(wordService.onlyReturnCount(wqd));
     }
 }

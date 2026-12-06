@@ -1,7 +1,9 @@
 package com.wwx.service.impl;
 
+import com.wwx.dto.CreateTestDto;
 import com.wwx.dto.WordQueryDto;
 import com.wwx.entity.UserWord;
+import com.wwx.entity.Word;
 import com.wwx.mapper.UserWordMapper;
 import com.wwx.mapper.WordMapper;
 import com.wwx.service.WordService;
@@ -53,6 +55,12 @@ public class WordServiceImpl implements WordService {
     public void delete(Integer wordId, Integer userId) {
         Integer delete = userWordMapper.delete(wordId, userId);
         log.info("成功删除"+delete+"条数据");
+    }
+
+    //只返回需要的单词的数量，可能用于各种地方的数据统计
+    @Override
+    public Integer onlyReturnCount(WordQueryDto wqd) {
+        return wordMapper.findTotal(wqd);
     }
 
 }
