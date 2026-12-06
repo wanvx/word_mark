@@ -1,18 +1,15 @@
 package com.wwx.mapper;
 
-import com.wwx.dto.FindWordToStudy;
-import com.wwx.dto.WordStatusUpdate;
-import com.wwx.vo.ResultWord;
+import com.wwx.entity.UserWord;
 import org.apache.ibatis.annotations.Mapper;
-
-import java.util.List;
 
 @Mapper
 public interface UserWordMapper {
-    Integer updateStatus(WordStatusUpdate wsu);
+    Integer updateStatus(UserWord uw);
 
-    void insert(WordStatusUpdate wsu);
+    void insert(UserWord uw);
 
     Integer delete(Integer wordId, Integer userId);
 
+    UserWord find(Integer wordId, Integer userId);
 }
