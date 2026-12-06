@@ -78,8 +78,8 @@
                coalesce(uw.forget_cnt, 0) as forgetCnt,
                 coalesce(uw.remain_times, 2) as remain_times
         from word w
-        left join user_word uw on w.word_id = uw.word_id and uw.user_id = #{userId} and book_id = #{bookId}
-        where uw.status is null or uw.status != 0
+        left join user_word uw on w.word_id = uw.word_id and uw.user_id = #{userId}
+        where (uw.status is null or uw.status != 0) and book_id = #{bookId}
     </select>
 
 </mapper>

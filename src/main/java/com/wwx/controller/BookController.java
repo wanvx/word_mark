@@ -20,7 +20,7 @@ public class BookController {
         return Result.success(all);
     }
 
-    @PutMapping
+    @PostMapping
     public Result updateUserTarget(@RequestAttribute("userId") Integer userId,
                                    Integer bookId){
         bookService.update(userId, bookId);
