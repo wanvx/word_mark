@@ -15,4 +15,5 @@ public class CreateTestDto {
     private Integer enSize;
     private Integer cnSize;
     private List<Integer> bookIds;
+    private Integer duration;
 }

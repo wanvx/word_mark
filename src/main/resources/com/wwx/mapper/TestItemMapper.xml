@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wwx.mapper.TestItemMapper">
+
+    <insert id="iserntTestItems">
+        insert into test_item (test_id, problem, option_a, option_b, option_c, option_d, right_ans)
+        values
+        <foreach collection="testItems" item="item" separator=",">
+            (#{item.testId},
+             #{item.problem},
+             #{item.options[0]},
+             #{item.options[1]},
+             #{item.options[2]},
+             #{item.options[3]},
+             #{item.rightAns})
+        </foreach>
+    </insert>
+
+</mapper>

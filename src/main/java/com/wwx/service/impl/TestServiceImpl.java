@@ -2,13 +2,20 @@ package com.wwx.service.impl;
 
 import com.wwx.dto.CreateTestDto;
 import com.wwx.dto.WordQueryDto;
+import com.wwx.entity.Test;
 import com.wwx.entity.TestItem;
 import com.wwx.entity.Word;
+import com.wwx.mapper.TestItemMapper;
+import com.wwx.mapper.TestMapper;
 import com.wwx.mapper.WordMapper;
 import com.wwx.service.TestService;
+import org.apache.ibatis.javassist.expr.NewExpr;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -18,15 +25,20 @@ import java.util.Random;
 public class TestServiceImpl implements TestService {
     @Autowired
     private WordMapper wordMapper;
+    @Autowired
+    private TestMapper testMapper;
+    @Autowired
+    private TestItemMapper testItemMapper;
 
     @Override
+    @Transactional(rollbackFor = {Exception.class})
     public List<TestItem> createTest(CreateTestDto ctd) {
         Integer enSize = ctd.getEnSize();
         Integer cnSize = ctd.getCnSize();
         if(enSize == null || cnSize == null || enSize < 0 || cnSize < 0){
             throw new RuntimeException("输入的题数大小不合法");
         }
-        Integer totalSize = enSize + cnSize;
+        int totalSize = enSize + cnSize;
 
         //先查询单词数量是否够用来出题
         WordQueryDto wqd = new WordQueryDto();
@@ -105,9 +117,22 @@ public class TestServiceImpl implements TestService {
         }
         Collections.shuffle(res);
 
-        /*
-        准备在这里插入数据库
-        */
+        //准备在这里插入数据库
+        //1.准备考试信息
+        LocalDateTime start = LocalDateTime.now();
+        Integer duration = ctd.getDuration();
+        if(duration == null || duration <= 0) throw new RuntimeException("考试时间设置不合理");
+        LocalDateTime deadline = start.plusMinutes(duration);
+        String testName = ctd.getTestName();
+        if(testName == null || testName.isEmpty()) testName = start.format(DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm"))+"开始的考试";
+        Test test = new Test(null, ctd.getUserId(), start, deadline, duration, null, totalSize, testName);
+        //2.插入考试信息，并且返回testId
+        testMapper.insertTest(test);
+        Integer testId = test.getTestId();
+        //3.插入单条考试数据
+        res.forEach(item -> item.setTestId(testId));
+        testItemMapper.iserntTestItems(res);
+
 
         res.forEach(item->item.setRightAns(null));
         return res;
