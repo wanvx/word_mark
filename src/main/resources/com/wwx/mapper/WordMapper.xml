@@ -97,11 +97,16 @@
                 w.book_id in <foreach collection="bookIds" item="bookId" separator="," open="(" close=")">#{bookId}</foreach>
             </if>
             and uw.status = #{status}
-            and uw.userId = #{userId}
+            and uw.user_id = #{userId}
         </where>
     </select>
+
     <select id="findAll" resultType="com.wwx.entity.Word">
         select * from word
+        where book_id in
+            <foreach collection="bookIds" item="bookId" separator="," open="(" close=")">
+                #{bookId}
+            </foreach>
     </select>
 
 </mapper>

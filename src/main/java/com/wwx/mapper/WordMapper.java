@@ -20,5 +20,5 @@ public interface WordMapper {
     //用于考试模块
     List<Word> findWordToCreateTest(Integer userId, List<Integer> bookIds, Integer status);
 
-    List<Word> findAll();
+    List<Word> findAll(List<Integer> bookIds);
 }

@@ -1,12 +1,11 @@
 package com.wwx.service.impl;
 
-import com.wwx.common.Interceptor;
 import com.wwx.dto.CreateTestDto;
+import com.wwx.dto.WordQueryDto;
+import com.wwx.entity.TestItem;
 import com.wwx.entity.Word;
 import com.wwx.mapper.WordMapper;
 import com.wwx.service.TestService;
-import com.wwx.service.WordService;
-import com.wwx.vo.TestProblem;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -21,31 +20,96 @@ public class TestServiceImpl implements TestService {
     private WordMapper wordMapper;
 
     @Override
-    public List<TestProblem> createTest(CreateTestDto ctd) {
+    public List<TestItem> createTest(CreateTestDto ctd) {
         Integer enSize = ctd.getEnSize();
         Integer cnSize = ctd.getCnSize();
+        if(enSize == null || cnSize == null || enSize < 0 || cnSize < 0){
+            throw new RuntimeException("输入的题数大小不合法");
+        }
         Integer totalSize = enSize + cnSize;
+
+        //先查询单词数量是否够用来出题
+        WordQueryDto wqd = new WordQueryDto();
+        wqd.setUserId(ctd.getUserId());
+        wqd.setBookIds(ctd.getBookIds());
+        wqd.setStatus(0);
+        if(totalSize > wordMapper.findTotal(wqd)){
+            throw new RuntimeException("已学单词不足够出题");
+        }
+
         //获取已学过的单词和全部单词
         //已学过的单词列表负责组成题目和答案，全部单词列表补充选项
-        List<Word> list = wordMapper.findWordToCreateTest(ctd.getUserId(), ctd.getBookIds(), 2);
-        List<Word> all = wordMapper.findAll();
+        List<Word> list = wordMapper.findWordToCreateTest(ctd.getUserId(), ctd.getBookIds(), 0);
+        List<Word> all = wordMapper.findAll(ctd.getBookIds());
 
+        //先挑选出totalSize条word作为出题蓝本(前totalSize条数据)
         Random rdm = new Random();
         for(int i = 0 ; i < totalSize ; i++){
-            int j =rdm.nextInt(0, list.size()) ;
+            int j =rdm.nextInt(i, list.size()) ;
             Collections.swap(list, i , j);
         }
 
-        List<TestProblem> res = new ArrayList<>(totalSize);
+        List<TestItem> res = new ArrayList<>(totalSize);
+        Collections.shuffle(all);
+        int p=0;
         for(int i = 0 ; i < totalSize ; i++){
-            TestProblem tp = new TestProblem();
-            if(i < enSize){
 
-                res.set(i, tp);
+            TestItem item = new TestItem();
+            String problem;
+            List<String> options = new ArrayList<>(4);
+
+            if(i < enSize){
+                //题目
+                problem = list.get(i).getWord();
+                //选项
+                options.add(list.get(i).getChinese());
+                for(int j = 1 ; j < 4 ; j++, p++){
+                    while(true){
+                        if(p>=all.size()){
+                            p=0;
+                            Collections.shuffle(all);
+                        }
+                        if(!options.get(0).equals(all.get(p).getChinese())) break;
+                        p++;
+                    }
+                    options.add(all.get(p).getChinese());
+                }
+
             }else{
+                //题目
+                problem = list.get(i).getChinese();
+                //选项
+                options.add(list.get(i).getWord());
+                for(int j = 1 ; j < 4 ; j++, p++){
+                    while(true){
+                        if(p>=all.size()){
+                            p=0;
+                            Collections.shuffle(all);
+                        }
+                        if(!options.get(0).equals(all.get(p).getWord())) break;
+                        p++;
+                    }
+                    options.add(all.get(p).getWord());
+                }
 
             }
+
+            //打乱正确选项，并且保存正确答案位置用于记录在数据库中
+            int idx = rdm.nextInt(0, 4);
+            Collections.swap(options, 0, idx);
+            item.setProblem(problem);
+            item.setOptions(options);
+            item.setRightAns(idx);
+
+            res.add(item);
         }
+        Collections.shuffle(res);
+
+        /*
+        准备在这里插入数据库
+        */
+
+        res.forEach(item->item.setRightAns(null));
         return res;
     }
 }
