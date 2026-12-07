@@ -5,7 +5,7 @@
 
 <mapper namespace="com.wwx.mapper.TestItemMapper">
 
-    <insert id="iserntTestItems">
+    <insert id="iserntTestItems" useGeneratedKeys="true" keyProperty="testItemId">
         insert into test_item (test_id, problem, option_a, option_b, option_c, option_d, right_ans)
         values
         <foreach collection="testItems" item="item" separator=",">
@@ -18,5 +18,13 @@
              #{item.rightAns})
         </foreach>
     </insert>
+
+    <update id="updateItemUserAns">
+        update test_item set user_ans = #{option} where test_item_id = #{testItemId}
+    </update>
+
+    <select id="selectTestItems" resultType="com.wwx.entity.TestItem">
+        select * from test_item where test_id = #{testId}
+    </select>
 
 </mapper>

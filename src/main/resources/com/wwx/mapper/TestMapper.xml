@@ -9,4 +9,12 @@
             value (#{userId}, #{start}, #{deadline}, #{duration}, #{size}, #{testName})
     </insert>
 
+    <update id="updateScore">
+        update test set test.score = #{score} , status = 1 where test_id = #{testId}
+    </update>
+
+    <select id="select" resultType="com.wwx.entity.Test">
+        select * from test where test_id = #{testId}
+    </select>
+
 </mapper>

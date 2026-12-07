@@ -5,22 +5,23 @@ import com.wwx.dto.WordQueryDto;
 import com.wwx.entity.Test;
 import com.wwx.entity.TestItem;
 import com.wwx.entity.Word;
+import com.wwx.exception.NeedRollBackException;
 import com.wwx.mapper.TestItemMapper;
 import com.wwx.mapper.TestMapper;
 import com.wwx.mapper.WordMapper;
 import com.wwx.service.TestService;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.javassist.expr.NewExpr;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
+@Slf4j
 @Service
 public class TestServiceImpl implements TestService {
     @Autowired
@@ -35,9 +36,6 @@ public class TestServiceImpl implements TestService {
     public List<TestItem> createTest(CreateTestDto ctd) {
         Integer enSize = ctd.getEnSize();
         Integer cnSize = ctd.getCnSize();
-        if(enSize == null || cnSize == null || enSize < 0 || cnSize < 0){
-            throw new RuntimeException("输入的题数大小不合法");
-        }
         int totalSize = enSize + cnSize;
 
         //先查询单词数量是否够用来出题
@@ -70,6 +68,7 @@ public class TestServiceImpl implements TestService {
             String problem;
             List<String> options = new ArrayList<>(4);
 
+            //先创建英语题目，再创建中文题目
             if(i < enSize){
                 //题目
                 problem = list.get(i).getWord();
@@ -125,7 +124,7 @@ public class TestServiceImpl implements TestService {
         LocalDateTime deadline = start.plusMinutes(duration);
         String testName = ctd.getTestName();
         if(testName == null || testName.isEmpty()) testName = start.format(DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm"))+"开始的考试";
-        Test test = new Test(null, ctd.getUserId(), start, deadline, duration, null, totalSize, testName);
+        Test test = new Test(null, ctd.getUserId(), start, deadline, duration, null, totalSize, testName, 0);
         //2.插入考试信息，并且返回testId
         testMapper.insertTest(test);
         Integer testId = test.getTestId();
@@ -137,4 +136,34 @@ public class TestServiceImpl implements TestService {
         res.forEach(item->item.setRightAns(null));
         return res;
     }
+
+    @Override
+    public void updateTestItem(Integer option, Integer testItemId, Integer testId, Integer userId) {
+        Test test = testMapper.select(testId);
+        if(!Objects.equals(test.getUserId(), userId)) throw new RuntimeException("不能更改其他用户的答案");
+        if(test.getStatus() == 1 || test.getDeadline().isBefore(LocalDateTime.now())) {
+            if(test.getScore() == null){
+                log.info("考试成绩为空，需要计算分数");
+                updateScore(testId);
+            }
+            throw new RuntimeException("考试已经结束");
+        }
+        Integer i = testItemMapper.updateItemUserAns(option, testItemId);
+        if(i == null || i != 1){
+            throw new RuntimeException("答案修改失败，可能是传入题号与考试号不符合");
+        }
+    }
+
+    public void updateScore(Integer testId){
+        List<TestItem> testItems = testItemMapper.selectTestItems(testId);
+        double right = 0.0, error = 0.0;
+        for(TestItem item : testItems){
+            //如果用户答案和答案不符或者为空，那么判错
+            if(Objects.equals(item.getUserAns(), item.getRightAns())) right++;
+            else error++;
+        }
+        double score = 100.0 * right / (right + error) ;
+        testMapper.updateScore(testId, score);
+        log.info("已更新考试分数为"+score);
+    };
 }

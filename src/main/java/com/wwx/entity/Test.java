@@ -19,4 +19,5 @@ public class Test {
     private Double score;
     private Integer size;
     private String testName;
+    private Integer status; // 0未结束 1结束
 }
