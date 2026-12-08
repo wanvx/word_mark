@@ -2,6 +2,7 @@ package com.wwx.controller;
 
 import com.wwx.common.Result;
 import com.wwx.dto.CreateTestDto;
+import com.wwx.entity.Test;
 import com.wwx.entity.TestItem;
 import com.wwx.service.TestService;
 import com.wwx.vo.TestInfo;
@@ -52,8 +53,8 @@ public class TestController {
     //查询全部考试
     @GetMapping("/findAllTest")
     public Result findAllTest(@RequestAttribute("userId")Integer userId){
-        testService.findAllTest(userId);
-        return Result.success();
+        List<Test> allTest = testService.findAllTest(userId);
+        return Result.success(allTest);
     }
 
     //单独查询一场考试的全部信息

@@ -191,6 +191,7 @@ public class TestServiceImpl implements TestService {
         if(!Objects.equals(test.getUserId(), userId)) throw new RuntimeException("该用户不存在改考试");
         //2.判断考试是否结束
         List<TestItem> testItems = testItemMapper.selectTestItems(testId);
+        testItems.forEach(TestItem::change);
         if(test.getStatus() == 1 || test.getDeadline().isBefore(LocalDateTime.now())) {
             if(test.getScore() == null){
                 //考试结束且未算分就算分数
