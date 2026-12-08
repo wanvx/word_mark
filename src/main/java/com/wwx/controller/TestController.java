@@ -4,8 +4,8 @@ import com.wwx.common.Result;
 import com.wwx.dto.CreateTestDto;
 import com.wwx.entity.TestItem;
 import com.wwx.service.TestService;
+import com.wwx.vo.TestInfo;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,7 +17,8 @@ public class TestController {
     @Autowired
     private TestService testService;
 
-    @PostMapping
+    //创建考试
+    @PostMapping("/createTest")
     public Result createTest(@RequestBody CreateTestDto ctd, @RequestAttribute("userId")Integer userId){
         ctd.setUserId(userId);
 
@@ -27,16 +28,38 @@ public class TestController {
             throw new RuntimeException("输入的题数大小不合法");
         }
 
-        List<TestItem> items = testService.createTest(ctd);
-        return Result.success(items);
+        TestInfo testInfo = testService.createTest(ctd);
+        return Result.success(testInfo);
     }
 
-    @PutMapping
+    //提交答案
+    @PutMapping("/submitAnswer")
     public Result submitAnswer(Integer option, Integer testItemId, Integer testId,
                                @RequestAttribute("userId")Integer userId){
 
         if(option == null || option > 3 || option < 0 || testItemId == null) throw new RuntimeException("传入参数异常");
         testService.updateTestItem(option, testItemId, testId, userId);
         return Result.success();
+    }
+
+    //结束考试
+    @PutMapping("/finishTest")
+    public Result finishTest(Integer testId, @RequestAttribute("userId")Integer userId){
+        Double score = testService.finishTest(testId, userId);
+        return Result.success(score);
+    }
+
+    //查询全部考试
+    @GetMapping("/findAllTest")
+    public Result findAllTest(@RequestAttribute("userId")Integer userId){
+        testService.findAllTest(userId);
+        return Result.success();
+    }
+
+    //单独查询一场考试的全部信息
+    @GetMapping("/{testId}")
+    public Result getTestById(@PathVariable("testId")Integer testId,@RequestAttribute("userId")Integer userId){
+        TestInfo testInfo = testService.getTestById(testId, userId);
+        return Result.success(testInfo);
     }
 }

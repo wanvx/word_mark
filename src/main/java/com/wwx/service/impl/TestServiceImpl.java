@@ -5,16 +5,14 @@ import com.wwx.dto.WordQueryDto;
 import com.wwx.entity.Test;
 import com.wwx.entity.TestItem;
 import com.wwx.entity.Word;
-import com.wwx.exception.NeedRollBackException;
 import com.wwx.mapper.TestItemMapper;
 import com.wwx.mapper.TestMapper;
 import com.wwx.mapper.WordMapper;
 import com.wwx.service.TestService;
+import com.wwx.vo.TestInfo;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.ibatis.javassist.expr.NewExpr;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -33,7 +31,7 @@ public class TestServiceImpl implements TestService {
 
     @Override
     @Transactional(rollbackFor = {Exception.class})
-    public List<TestItem> createTest(CreateTestDto ctd) {
+    public TestInfo createTest(CreateTestDto ctd) {
         Integer enSize = ctd.getEnSize();
         Integer cnSize = ctd.getCnSize();
         int totalSize = enSize + cnSize;
@@ -134,15 +132,20 @@ public class TestServiceImpl implements TestService {
 
 
         res.forEach(item->item.setRightAns(null));
-        return res;
+        return new TestInfo(test, res);
     }
 
+    //用于更新用户提交的答案
     @Override
     public void updateTestItem(Integer option, Integer testItemId, Integer testId, Integer userId) {
+        //1.判断这场考试是否存在且属于该用户
         Test test = testMapper.select(testId);
+        if(test == null) throw new RuntimeException("没有找到此场考试");
         if(!Objects.equals(test.getUserId(), userId)) throw new RuntimeException("不能更改其他用户的答案");
+        //2.判断考试是否结束
         if(test.getStatus() == 1 || test.getDeadline().isBefore(LocalDateTime.now())) {
             if(test.getScore() == null){
+                //3.考试结束且未算分就算分
                 log.info("考试成绩为空，需要计算分数");
                 updateScore(testId);
             }
@@ -154,16 +157,69 @@ public class TestServiceImpl implements TestService {
         }
     }
 
-    public void updateScore(Integer testId){
-        List<TestItem> testItems = testItemMapper.selectTestItems(testId);
-        double right = 0.0, error = 0.0;
-        for(TestItem item : testItems){
-            //如果用户答案和答案不符或者为空，那么判错
-            if(Objects.equals(item.getUserAns(), item.getRightAns())) right++;
-            else error++;
+    @Override
+    public Double finishTest(Integer testId, Integer userId) {
+        //1.判断考试存在且属于该用户
+        Test test = testMapper.select(testId);
+        if(test == null) throw new RuntimeException("没有找到此场考试");
+        if(!Objects.equals(test.getUserId(), userId)) throw new RuntimeException("不能提交他人的考试");
+        //2.判断考试成绩是否已经存在
+        if(test.getScore()!=null) throw new RuntimeException("考试成绩已经存在");
+        //3.开始计算考试分数
+        Double score = updateScore(testId);
+        return score;
+    }
+
+    @Override
+    public List<Test> findAllTest(Integer userId) {
+        List<Test> testList = testMapper.findAllTest(userId);
+        for(Test test: testList){
+            if(test.getStatus() == 1 || test.getDeadline().isBefore(LocalDateTime.now())){
+                if(test.getScore() == null){
+                    updateScore(test.getTestId());
+                }
+            }
         }
-        double score = 100.0 * right / (right + error) ;
+        return testList;
+    }
+
+    @Override
+    public TestInfo getTestById(Integer testId, Integer userId) {
+        //1.判断考试存在且属于该用户
+        Test test = testMapper.select(testId);
+        if(test == null) throw new RuntimeException("没有找到此场考试");
+        if(!Objects.equals(test.getUserId(), userId)) throw new RuntimeException("该用户不存在改考试");
+        //2.判断考试是否结束
+        List<TestItem> testItems = testItemMapper.selectTestItems(testId);
+        if(test.getStatus() == 1 || test.getDeadline().isBefore(LocalDateTime.now())) {
+            if(test.getScore() == null){
+                //考试结束且未算分就算分数
+                log.info("考试成绩为空，需要计算分数");
+                Double score = updateScore(testId);
+                test.setScore(score);
+            }
+        }else{
+            testItems.forEach(item -> item.setRightAns(null));
+        }
+        //如果考试结束就返回答案，未结束就将答案改为null后返回
+        return new TestInfo(test, testItems);
+
+    }
+
+
+    public Double updateScore(Integer testId){
+        List<TestItem> testItems = testItemMapper.selectTestItems(testId);
+        double right = 0.0;
+        for(TestItem item : testItems){
+            //如果用户答案和答案不符合或者为空，那么判错
+            if(Objects.equals(item.getUserAns(), item.getRightAns())) right++;
+        }
+        //计算分数并更新
+        double score = 100.0 * right / testItems.size() ;
         testMapper.updateScore(testId, score);
         log.info("已更新考试分数为"+score);
+        return score;
     };
+
+
 }
