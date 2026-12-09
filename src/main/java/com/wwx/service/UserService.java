@@ -3,5 +3,10 @@ package com.wwx.service;
 import com.wwx.entity.User;
 
 public interface UserService {
-    User findUser(String username, String password, Integer userId);
+
+    User checkUser(String username, String password);
+
+    User findUserById(Integer userId);
+
+    void register(User user);
 }

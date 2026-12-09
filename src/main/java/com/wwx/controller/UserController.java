@@ -3,13 +3,12 @@ package com.wwx.controller;
 import com.wwx.common.JwtUtils;
 import com.wwx.common.Result;
 import com.wwx.entity.User;
+import com.wwx.exception.DataValidationException;
+import com.wwx.exception.LoginException;
 import com.wwx.service.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestAttribute;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
 
@@ -25,23 +24,36 @@ public class UserController {
     public Result login(String username, String password){
 
         if(username==null||password==null||username.isEmpty()||password.isEmpty())
-            return Result.error("账号或者密码为空");
+            throw new LoginException("账号或者密码为空");
 
-        User user = userService.findUser(username, password, null);
+        User user = userService.checkUser(username, password);
 
-        if(user != null){
-            HashMap<String, Object> map = new HashMap<>();
-            map.put("username", user.getUsername());
-            map.put("userId", user.getUserId());
-            String token = jwtUtils.buildToken(map);
-            return Result.success(token);
+        //数据库中未找到该用户
+        if(user == null){
+            throw new LoginException("账号或者密码错误");
         }
-        return Result.error("账号或者密码错误");
+
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("username", user.getUsername());
+        map.put("userId", user.getUserId());
+        String token = jwtUtils.buildToken(map);
+        return Result.success(token);
     }
 
+    @PostMapping("/register")
+    public Result register(@RequestBody User user){
+        if(user.getUsername() == null || user.getPassword() == null || user.getUsername().isEmpty() || user.getPassword().isEmpty())
+            throw new DataValidationException("输入的账号或者密码为空");
+        if(user.getName() == null || user.getName().isEmpty())
+            user.setName(user.getUsername());
+        userService.register(user);
+        return Result.success();
+    }
+
+    //用于主页面查询用户信息
     @GetMapping("/user")
     public Result findUserById(@RequestAttribute("userId") Integer userId){
-        User user = userService.findUser(null, null, userId);
+        User user = userService.findUserById(userId);
         return Result.success(user);
     }
 }
