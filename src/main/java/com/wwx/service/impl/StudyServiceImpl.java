@@ -56,7 +56,7 @@ public class StudyServiceImpl implements com.wwx.service.StudyService {
             }else if(status == 0){
             //选择记得
                 if(userWord.getStatus() == 2 && userWord.getRemainTimes() == 2){
-                    //若是当前状态为2且仍然需要背次数为2，那么背次数-1
+                    //若是当前状态为2且需要背次数为2，那么背次数-1
                     userWord.setRemainTimes(userWord.getRemainTimes()-1);
                 }else{
                     //其他状态直接设为记得

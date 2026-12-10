@@ -12,7 +12,7 @@
 
 <!--    用于单词修改-->
     <update id="updateStatus">
-        update user_word set status = #{status}, remain_times = #{remainTimes}, forget_cnt = #{forgetCnt}
+        update user_word set status = #{status}, remain_times = #{remainTimes}
                          where user_id = #{userId} and word_id = #{wordId}
     </update>
 

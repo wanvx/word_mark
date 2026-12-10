@@ -46,6 +46,8 @@ public class UserController {
             throw new DataValidationException("输入的账号或者密码为空");
         if(user.getName() == null || user.getName().isEmpty())
             user.setName(user.getUsername());
+        if(user.getUsername().length() > 18 && user.getPassword().length() > 48 && user.getName().length() > 18)
+            throw new DataValidationException("输入的账号、密码、名字长度不能过长");
         userService.register(user);
         return Result.success();
     }

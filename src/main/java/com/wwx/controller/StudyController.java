@@ -3,6 +3,7 @@ package com.wwx.controller;
 import com.wwx.common.Result;
 import com.wwx.dto.FindWordToStudy;
 import com.wwx.entity.UserWord;
+import com.wwx.exception.DataValidationException;
 import com.wwx.service.StudyService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -18,9 +19,11 @@ public class StudyController {
     @PostMapping()
     public Result needWordToStudy(@RequestBody FindWordToStudy fwts,
                                   @RequestAttribute("userId") Integer userId){
-        if(fwts.getSize() < 0) return Result.error("数量不能为负值");
-        if(fwts.getSize() > 100) return Result.error("数量不能超过最大上限100");
-        if(fwts.getBookIds() == null || fwts.getBookIds().isEmpty()) throw new RuntimeException("请至少选择一本书");
+        if(fwts.getSize() == null || fwts.getSize() < 0 || fwts.getSize() > 100)
+            throw new DataValidationException("获取的数据大小不能为空也不能超出100的界限");
+        if(fwts.getBookIds() == null || fwts.getBookIds().isEmpty())
+            throw new DataValidationException("请至少选择一本书");
+
         fwts.setUserId(userId);
         return Result.success(studyService.findWordTostudy(fwts));
     }

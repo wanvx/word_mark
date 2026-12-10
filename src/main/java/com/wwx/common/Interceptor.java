@@ -19,6 +19,7 @@ public class Interceptor implements HandlerInterceptor {
     //拦截请求，在所有程序运行前执行
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+        //request是请求携带的数据，response是响应给前端的数据，handler装着本次请求所需的方法，可以在后期改进时用于判断是否放行
         //记录当前时间，用于计算该请求到完成响应的时间，主要用于优化代码时的检查
         request.setAttribute("startTime", System.currentTimeMillis());
 
