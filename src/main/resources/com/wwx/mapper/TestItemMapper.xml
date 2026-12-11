@@ -23,6 +23,10 @@
         update test_item set user_ans = #{option} where test_item_id = #{testItemId}
     </update>
 
+    <delete id="delete">
+        delete from test_item where test_id = #{testId};
+    </delete>
+
     <select id="selectTestItems" resultType="com.wwx.entity.TestItem">
         select * from test_item where test_id = #{testId}
     </select>

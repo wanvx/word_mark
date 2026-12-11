@@ -13,6 +13,9 @@ public class WebConfig implements WebMvcConfigurer{
     //为拦截器配置拦截路径
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(interceptor).addPathPatterns("/**");
+        registry.addInterceptor(interceptor)
+                .addPathPatterns("/**")
+                .excludePathPatterns("/login", "/register");
+
     }
 }

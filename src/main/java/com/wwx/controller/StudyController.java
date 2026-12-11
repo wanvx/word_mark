@@ -3,10 +3,14 @@ package com.wwx.controller;
 import com.wwx.common.Result;
 import com.wwx.dto.FindWordToStudy;
 import com.wwx.entity.UserWord;
+import com.wwx.entity.Word;
 import com.wwx.exception.DataValidationException;
 import com.wwx.service.StudyService;
+import com.wwx.vo.ResultTotalAndWord;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/study")
@@ -25,7 +29,8 @@ public class StudyController {
             throw new DataValidationException("请至少选择一本书");
 
         fwts.setUserId(userId);
-        return Result.success(studyService.findWordTostudy(fwts));
+        List<Word> list = studyService.findWordTostudy(fwts);
+        return Result.success(list);
     }
 
     //接收每次背单词的返回结果

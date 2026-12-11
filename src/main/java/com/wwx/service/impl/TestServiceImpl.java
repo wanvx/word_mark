@@ -140,8 +140,7 @@ public class TestServiceImpl implements TestService {
     public void updateTestItem(Integer option, Integer testItemId, Integer testId, Integer userId) {
         //1.判断这场考试是否存在且属于该用户
         Test test = testMapper.select(testId);
-        if(test == null) throw new RuntimeException("没有找到此场考试");
-        if(!Objects.equals(test.getUserId(), userId)) throw new RuntimeException("不能更改其他用户的答案");
+        checkTest(test, userId);
         //2.判断考试是否结束
         if(test.getStatus() == 1 || test.getDeadline().isBefore(LocalDateTime.now())) {
             if(test.getScore() == null){
@@ -161,8 +160,7 @@ public class TestServiceImpl implements TestService {
     public Double finishTest(Integer testId, Integer userId) {
         //1.判断考试存在且属于该用户
         Test test = testMapper.select(testId);
-        if(test == null) throw new RuntimeException("没有找到此场考试");
-        if(!Objects.equals(test.getUserId(), userId)) throw new RuntimeException("不能提交他人的考试");
+        checkTest(test, userId);
         //2.判断考试成绩是否已经存在
         if(test.getScore()!=null) throw new RuntimeException("考试成绩已经存在");
         //3.开始计算考试分数
@@ -187,8 +185,7 @@ public class TestServiceImpl implements TestService {
     public TestInfo getTestById(Integer testId, Integer userId) {
         //1.判断考试存在且属于该用户
         Test test = testMapper.select(testId);
-        if(test == null) throw new RuntimeException("没有找到此场考试");
-        if(!Objects.equals(test.getUserId(), userId)) throw new RuntimeException("该用户不存在改考试");
+        checkTest(test, userId);
         //2.判断考试是否结束
         List<TestItem> testItems = testItemMapper.selectTestItems(testId);
         testItems.forEach(TestItem::change);
@@ -207,6 +204,15 @@ public class TestServiceImpl implements TestService {
 
     }
 
+    @Transactional
+    @Override
+    public void delete(Integer testId, Integer userId) {
+        Test test = testMapper.select(testId);
+        checkTest(test, userId);
+        testItemMapper.delete(testId);
+        testMapper.delete(testId);
+    }
+
 
     public Double updateScore(Integer testId){
         List<TestItem> testItems = testItemMapper.selectTestItems(testId);
@@ -222,5 +228,8 @@ public class TestServiceImpl implements TestService {
         return score;
     };
 
-
+    void checkTest(Test test, Integer userId){
+        if(test == null) throw new RuntimeException("不存在该考试");
+        if(!Objects.equals(test.getUserId(), userId)) throw new RuntimeException("该考试不属于该用户");
+    }
 }

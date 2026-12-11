@@ -2,10 +2,9 @@ package com.wwx.service.impl;
 
 import com.wwx.dto.FindWordToStudy;
 import com.wwx.entity.UserWord;
+import com.wwx.entity.Word;
 import com.wwx.mapper.UserWordMapper;
 import com.wwx.mapper.WordMapper;
-import com.wwx.vo.ResultTotalAndWord;
-import com.wwx.vo.ResultWord;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -26,20 +25,21 @@ public class StudyServiceImpl implements com.wwx.service.StudyService {
 
     //背单词功能的业务层
     @Override
-    public ResultTotalAndWord findWordTostudy(FindWordToStudy fwts) {
-        List<ResultWord> all = wordMapper.findWordToStudy(fwts);
+    public List<Word> findWordTostudy(FindWordToStudy fwts) {
+        List<Word> all = wordMapper.findWordToStudy(fwts);
 
         //如果发现all为空说明已经背完，直接返回
-        if( all == null || all.isEmpty() ) return new ResultTotalAndWord(0, all);
+        if( all == null || all.isEmpty() ) return all;
 
         //all不为空
-        Integer size = min(all.size(), fwts.getSize()); //如果词库的词不足，不会返回预定数量的词
+        int size = min(all.size(), fwts.getSize()); //如果词库的词不足，不会返回预定数量的词
         Random rdm = new Random();
         for(int i = 0 ; i < size ; i++){
-            int j = rdm.nextInt(all.size());
+            int j = rdm.nextInt(i, all.size());
             Collections.swap(all, i, j);
         }
-        return new ResultTotalAndWord(size, all.subList(0, size));
+
+        return all.subList(0, size);
     }
 
     @Override
@@ -72,7 +72,7 @@ public class StudyServiceImpl implements com.wwx.service.StudyService {
         }else{
             //表中没有对应关系
             log.info("未找到该条关系,根据当前选择插入数据");
-            Integer forgetCnt = Integer.valueOf( status != 2 ? 0 : 1);
+            Integer forgetCnt = status != 2 ? 0 : 1;
             UserWord uw = new UserWord(userId, wordId, status, forgetCnt, status);
             userWordMapper.insert(uw);
             return uw;

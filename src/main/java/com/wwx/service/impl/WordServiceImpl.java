@@ -40,6 +40,8 @@ public class WordServiceImpl implements WordService {
     //在查询页面修改数据成记得、模糊、不记得三个状态
     @Override
     public void updateStatus(UserWord uw) {
+        //与if标签对应，防止更改次数
+        uw.setForgetCnt(null);
         Integer cnt = userWordMapper.updateStatus(uw);
         if(cnt == null || cnt == 0){
             log.info("该条数据不存在");

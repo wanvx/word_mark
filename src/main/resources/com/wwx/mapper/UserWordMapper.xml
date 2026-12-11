@@ -10,9 +10,10 @@
             value (#{userId}, #{wordId}, #{status}, #{remainTimes}, #{forgetCnt});
     </insert>
 
-<!--    用于单词修改-->
+    <!--用于单词修改-->
     <update id="updateStatus">
         update user_word set status = #{status}, remain_times = #{remainTimes}
+        <if test="forgetCnt != null">, forget_cnt = #{forgetCnt}</if>
                          where user_id = #{userId} and word_id = #{wordId}
     </update>
 

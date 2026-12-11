@@ -8,6 +8,10 @@ import java.util.List;
 @Mapper
 public interface TestItemMapper {
     void iserntTestItems(List<TestItem> testItems);
+
     List<TestItem> selectTestItems(Integer testId);
+
     Integer updateItemUserAns(Integer option, Integer testItemId);
+
+    Integer delete(Integer testId);
 }

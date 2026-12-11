@@ -17,4 +17,6 @@ public interface TestService {
     List<Test> findAllTest(Integer userId);
 
     TestInfo getTestById(Integer testId, Integer userId);
+
+    void delete(Integer testId, Integer userId);
 }

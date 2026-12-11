@@ -10,5 +10,5 @@ public class Word {
     private Integer wordId;
     private String word;
     private String chinese;
-    private Integer book_id;
+    private Integer bookId;
 }

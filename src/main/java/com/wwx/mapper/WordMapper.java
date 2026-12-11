@@ -15,7 +15,7 @@ public interface WordMapper {
     Integer findTotal(WordQueryDto wqd);
 
     //用于背单词模块
-    List<ResultWord> findWordToStudy(FindWordToStudy fwts);
+    List<Word> findWordToStudy(FindWordToStudy fwts);
 
     //用于考试模块
     List<Word> findWordToCreateTest(Integer userId, List<Integer> bookIds, Integer status);

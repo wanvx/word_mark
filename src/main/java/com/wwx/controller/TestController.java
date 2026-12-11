@@ -1,9 +1,11 @@
 package com.wwx.controller;
 
+import ch.qos.logback.core.rolling.helper.IntegerTokenConverter;
 import com.wwx.common.Result;
 import com.wwx.dto.CreateTestDto;
 import com.wwx.entity.Test;
 import com.wwx.entity.TestItem;
+import com.wwx.exception.DataValidationException;
 import com.wwx.service.TestService;
 import com.wwx.vo.TestInfo;
 import lombok.extern.slf4j.Slf4j;
@@ -21,8 +23,8 @@ public class TestController {
     //创建考试
     @PostMapping("/createTest")
     public Result createTest(@RequestBody CreateTestDto ctd, @RequestAttribute("userId")Integer userId){
-        ctd.setUserId(userId);
 
+        ctd.setUserId(userId);
         Integer enSize = ctd.getEnSize();
         Integer cnSize = ctd.getCnSize();
         if(enSize == null || cnSize == null || enSize < 0 || cnSize < 0){
@@ -46,6 +48,7 @@ public class TestController {
     //结束考试
     @PutMapping("/finishTest")
     public Result finishTest(Integer testId, @RequestAttribute("userId")Integer userId){
+        if(testId == null) throw new DataValidationException("考试编号不能为空");
         Double score = testService.finishTest(testId, userId);
         return Result.success(score);
     }
@@ -60,7 +63,16 @@ public class TestController {
     //单独查询一场考试的全部信息
     @GetMapping("/{testId}")
     public Result getTestById(@PathVariable("testId")Integer testId,@RequestAttribute("userId")Integer userId){
+        if(testId == null) throw new DataValidationException("考试编号不能为空");
         TestInfo testInfo = testService.getTestById(testId, userId);
         return Result.success(testInfo);
+    }
+
+    //删除考试
+    @DeleteMapping
+    public Result delete(Integer testId, @RequestAttribute("userId")Integer userId){
+        if(testId == null) throw new DataValidationException("考试编号不能为空");
+        testService.delete(testId, userId);
+        return Result.success();
     }
 }

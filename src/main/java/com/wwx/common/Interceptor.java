@@ -24,11 +24,11 @@ public class Interceptor implements HandlerInterceptor {
         request.setAttribute("startTime", System.currentTimeMillis());
 
         //获取请求路径，判断是否是登录请求
-        String requestULI = request.getRequestURI();
-        if(requestULI.contains("/login") || requestULI.contains("/register")){
-            log.info("登陆/注册 请求，放行");
-            return true;
-        }
+//        String requestULI = request.getRequestURI();
+//        if(requestULI.contains("/login") || requestULI.contains("/register")){
+//            log.info("登陆/注册 请求，放行");
+//            return true;
+//        }
         //判断令牌是否为空或者是否有效
         String token = request.getHeader("token");
         if(token == null || token.isEmpty()){
