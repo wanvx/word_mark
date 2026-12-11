@@ -13,6 +13,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.zip.DataFormatException;
+
 @Slf4j
 @RestController
 @RequestMapping("/test")
@@ -27,9 +29,11 @@ public class TestController {
         ctd.setUserId(userId);
         Integer enSize = ctd.getEnSize();
         Integer cnSize = ctd.getCnSize();
-        if(enSize == null || cnSize == null || enSize < 0 || cnSize < 0){
-            throw new RuntimeException("输入的题数大小不合法");
-        }
+        if(enSize == null || cnSize == null || enSize < 0 || cnSize < 0 || enSize + cnSize != 0)
+            throw new DataValidationException("输入的题数大小不合法");
+        if(ctd.getBookIds() == null || ctd.getBookIds().isEmpty())
+            throw new DataValidationException("请至少选择一本书来出题");
+
 
         TestInfo testInfo = testService.createTest(ctd);
         return Result.success(testInfo);

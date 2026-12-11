@@ -36,18 +36,12 @@ public class TestServiceImpl implements TestService {
         Integer cnSize = ctd.getCnSize();
         int totalSize = enSize + cnSize;
 
-        //先查询单词数量是否够用来出题
-        WordQueryDto wqd = new WordQueryDto();
-        wqd.setUserId(ctd.getUserId());
-        wqd.setBookIds(ctd.getBookIds());
-        wqd.setStatus(0);
-        if(totalSize > wordMapper.findTotal(wqd)){
-            throw new RuntimeException("已学单词不足够出题");
-        }
-
         //获取已学过的单词和全部单词
-        //已学过的单词列表负责组成题目和答案，全部单词列表补充选项
+        //已学过的单词列表负责组成题目和答案
         List<Word> list = wordMapper.findWordToCreateTest(ctd.getUserId(), ctd.getBookIds(), 0);
+        if(list == null || list.isEmpty())
+            throw new RuntimeException("已学过的单词不足够出题");
+        //全部单词列表补充选项
         List<Word> all = wordMapper.findAll(ctd.getBookIds());
 
         //先挑选出totalSize条word作为出题蓝本(前totalSize条数据)
@@ -65,7 +59,6 @@ public class TestServiceImpl implements TestService {
             TestItem item = new TestItem();
             String problem;
             List<String> options = new ArrayList<>(4);
-
             //先创建英语题目，再创建中文题目
             if(i < enSize){
                 //题目
@@ -78,7 +71,7 @@ public class TestServiceImpl implements TestService {
                             p=0;
                             Collections.shuffle(all);
                         }
-                        if(!options.get(0).equals(all.get(p).getChinese())) break;
+                        if(!options.contains(all.get(p).getChinese())) break;
                         p++;
                     }
                     options.add(all.get(p).getChinese());
@@ -95,7 +88,7 @@ public class TestServiceImpl implements TestService {
                             p=0;
                             Collections.shuffle(all);
                         }
-                        if(!options.get(0).equals(all.get(p).getWord())) break;
+                        if(!options.contains(all.get(p).getWord())) break;
                         p++;
                     }
                     options.add(all.get(p).getWord());

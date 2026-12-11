@@ -105,7 +105,7 @@
         select w.word_id, w.word, w.chinese, w.book_id from word w
         left join user_word uw on w.word_id = uw.word_id
         <where>
-            <if test="bookIds != null">
+            <if test="bookIds != null and !bookIds.isEmpty()">
                 w.book_id in <foreach collection="bookIds" item="bookId" separator="," open="(" close=")">#{bookId}</foreach>
             </if>
             and uw.status = #{status}
