@@ -28,8 +28,8 @@ public class WordServiceImpl implements WordService {
     //返回分页查询的结果
     @Override
     public ResultTotalAndWord find(WordQueryDto wqd) {
-        if(wqd.getPageSize() == null || wqd.getPageSize() == 0) wqd.setPageSize(10);
-        if(wqd.getStartNum() == null || wqd.getStartNum() == 0) wqd.setStartNum(1);
+        if(wqd.getPageSize() == null || wqd.getPageSize() <= 0) wqd.setPageSize(10);
+        if(wqd.getStartNum() == null || wqd.getStartNum() <= 0) wqd.setStartNum(1);
         wqd.setStartPage( ( wqd.getStartNum() - 1 ) * wqd.getPageSize() );
 
         List<ResultWord> list = wordMapper.find(wqd);

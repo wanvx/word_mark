@@ -36,7 +36,7 @@ public class StudyController {
     //接收每次背单词的返回结果
     @PutMapping
     public Result handleResult(Integer wordId, Integer status, @RequestAttribute("userId") Integer userId) {
-        if (wordId == null || status == null || status < 0 || status > 2 ) throw new RuntimeException("数据不合法");
+        if (wordId == null || status == null || status < 0 || status > 2 ) throw new DataValidationException("数据不合法");
         UserWord uw = studyService.handleResult(wordId, status, userId);
         return Result.success(uw);
     }

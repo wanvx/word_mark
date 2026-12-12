@@ -16,7 +16,7 @@ public class WordQueryDto {
     private Integer sortOrder;//0默认正序 1倒序
     private List<Integer> bookIds;
     private Integer userId;
-    private Integer status;// 2不记得 1模糊 0记得 null全部 -1未学
+    private Integer status;// 2不记得 1模糊 0记得 -1未学 null全部
     private Integer startNum;
     private Integer startPage;
     private Integer pageSize;

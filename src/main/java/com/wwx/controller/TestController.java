@@ -29,7 +29,7 @@ public class TestController {
         ctd.setUserId(userId);
         Integer enSize = ctd.getEnSize();
         Integer cnSize = ctd.getCnSize();
-        if(enSize == null || cnSize == null || enSize < 0 || cnSize < 0 || enSize + cnSize != 0)
+        if(enSize == null || cnSize == null || enSize < 0 || cnSize < 0 || enSize + cnSize <= 0)
             throw new DataValidationException("输入的题数大小不合法");
         if(ctd.getBookIds() == null || ctd.getBookIds().isEmpty())
             throw new DataValidationException("请至少选择一本书来出题");

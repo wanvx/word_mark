@@ -6,15 +6,14 @@
 <mapper namespace="com.wwx.mapper.WordMapper">
 
 <!--    手动封装到返回值-->
-    <resultMap id="wordResultMap" type="com.wwx.vo.ResultWord">
-        <result column="wordId" property="wordId"></result>
-        <result column="word" property="word"></result>
-        <result column="chinese" property="chinese"></result>
-        <result column="bookId" property="bookId"></result>
-        <result column="status" property="status"></result>
-        <result column="forgetCnt" property="forgetCnt"></result>
-        <result column="remainTimes" property="remainTimes"></result>
-    </resultMap>
+<!--    <resultMap id="wordResultMap" type="com.wwx.vo.ResultWord">-->
+<!--        <result column="wordId" property="wordId"></result>-->
+<!--        <result column="word" property="word"></result>-->
+<!--        <result column="chinese" property="chinese"></result>-->
+<!--        <result column="bookId" property="bookId"></result>-->
+<!--        <result column="status" property="status"></result>-->
+<!--        <result column="forgetCnt" property="forgetCnt"></result>-->
+<!--    </resultMap>-->
 
     <sql id="whereWord">
         <where>
@@ -40,14 +39,13 @@
         </where>
     </sql>
 
-    <select id="find" resultMap="wordResultMap">
+    <select id="find" resultType="com.wwx.vo.ResultWord">
         select w.word_id wordId,
                word,
                chinese,
-               w.book_id bookId,
+            <!--w.book_id bookId,-->
                uw.status as status,
-               coalesce(uw.forget_cnt, 0) as forgetCnt,
-               coalesce(uw.remain_times, 2) as remain_times
+               coalesce(uw.forget_cnt, 0) as forgetCnt
         from word w
         left join user_word uw on w.word_id = uw.word_id and uw.user_id = #{userId}
         <include refid="whereWord"></include>

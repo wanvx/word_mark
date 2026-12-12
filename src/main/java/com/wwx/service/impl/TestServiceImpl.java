@@ -39,10 +39,12 @@ public class TestServiceImpl implements TestService {
         //获取已学过的单词和全部单词
         //已学过的单词列表负责组成题目和答案
         List<Word> list = wordMapper.findWordToCreateTest(ctd.getUserId(), ctd.getBookIds(), 0);
-        if(list == null || list.isEmpty())
+        if(list == null || list.isEmpty() || list.size() < totalSize)
             throw new RuntimeException("已学过的单词不足够出题");
+
         //全部单词列表补充选项
         List<Word> all = wordMapper.findAll(ctd.getBookIds());
+        Collections.shuffle(all);
 
         //先挑选出totalSize条word作为出题蓝本(前totalSize条数据)
         Random rdm = new Random();
@@ -52,7 +54,6 @@ public class TestServiceImpl implements TestService {
         }
 
         List<TestItem> res = new ArrayList<>(totalSize);
-        Collections.shuffle(all);
         int p=0;
         for(int i = 0 ; i < totalSize ; i++){
 
@@ -197,7 +198,7 @@ public class TestServiceImpl implements TestService {
 
     }
 
-    @Transactional
+    @Transactional(rollbackFor = {Exception.class})
     @Override
     public void delete(Integer testId, Integer userId) {
         Test test = testMapper.select(testId);
